@@ -1,0 +1,32 @@
+# 디자인 방향: "관제 패널" — 짙은 남색 사이드바(레일) + 밝은 종이색 작업면. docs/DESIGN_BRIEF.md 참고.
+[theme]
+base = "light"
+primaryColor = "#0F5C5A"
+backgroundColor = "#F2F4F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#17202F"
+borderColor = "#D3D9E3"
+linkColor = "#0B4F4D"
+baseRadius = "0.625rem"
+showWidgetBorder = true
+dataframeHeaderBackgroundColor = "#DFE4EC"
+# 차트 색: 청록 → 회청 → 자주 → 녹 → 갈. 호박색은 가설·가상·약함 표시에만 쓰므로 뺀다. 등급 심각색(#9B1B1B)은 위험 표시에 쓴다.
+chartCategoricalColors = ["#0F5C5A", "#5B6B82", "#9B1B1B", "#6D4C8F", "#3F7D3A", "#8C5A3C"]
+# 제목은 900, 본문은 400/500. 글꼴은 Noto Sans KR 하나만 쓰고 크기·굵기로 위계를 만든다.
+headingFontSizes = ["2.25rem", "1.5rem", "1.2rem", "1.05rem", "0.95rem", "0.875rem"]
+headingFontWeights = [900, 700, 700, 700, 700, 700]
+# Noto Sans KR 은 브라우저가 Google Fonts 에서 받는다(서버는 호출하지 않음).
+# 받지 못하면(사내망·오프라인) 뒤의 글꼴로 대체된다.
+font = "Noto Sans KR:https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap, Malgun Gothic, sans-serif"
+
+# 사이드바: 어두운 두 번째 중립색. 운영자가 화면을 옮겨 다니는 레일 역할.
+[theme.sidebar]
+backgroundColor = "#111A2C"
+secondaryBackgroundColor = "#1B2842"
+textColor = "#E6EAF3"
+borderColor = "#2B3957"
+primaryColor = "#7ADBD1"
+linkColor = "#9FE3DB"
+
+[browser]
+gatherUsageStats = false

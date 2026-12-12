@@ -1,0 +1,12 @@
+.venv/
+.venv*/
+__pycache__/
+*.pyc
+.env
+.streamlit/secrets.toml
+# 실행 중 생기는 담당자 결정 기록
+data/logs/
+# Orange Belgium 데이터(CC BY-NC-ND)는 실행 시 내려받고 커밋하지 않음
+data/external/
+# 실제 리뷰 원문은 저장소에 올리지 않는다. 집계(artifacts/review_aggregates.json)만 올린다.
+data/*reviews*.csv

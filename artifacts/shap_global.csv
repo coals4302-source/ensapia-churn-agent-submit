@@ -1,0 +1,18 @@
+feature,label,mean_abs_shap
+login_recent,최근 2주 주간 접속일,0.34473
+login_drop_rate,접속 감소율,0.22974
+dup_rate,뽑기 중복 획득률,0.14863
+happy_spent_recent,최근 2주 해피 사용량,0.14220
+tenure_days,가입 후 일수,0.09422
+happy_balance,해피 획득/사용 비율,0.07804
+gacha_change,뽑기 횟수 변화,0.06903
+friend_recent,최근 2주 친구 방문 수,0.06774
+flea_recent,최근 2주 플리마켓 이용,0.05111
+happy_earned_recent,최근 2주 해피 획득량,0.04310
+friend_change,친구 방문 변화,0.04210
+spend_change,과금액 변화,0.03313
+login_mean,전체 기간 주간 접속일,0.03091
+flea_change,플리마켓 이용 변화,0.02900
+unresolved_inquiries,미해결 문의 수,0.02843
+gacha_recent,최근 2주 뽑기 횟수,0.02035
+spend_recent,최근 2주 과금액,0.01927

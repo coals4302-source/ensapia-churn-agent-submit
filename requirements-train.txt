@@ -1,0 +1,10 @@
+# 모델 재학습·평가용 (Python 3.12)
+-r requirements.txt
+lightgbm
+shap
+torch
+econml
+scikit-learn
+scipy
+pyarrow
+pytest

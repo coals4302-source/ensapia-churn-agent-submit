@@ -1,0 +1,90 @@
+{
+  "methods": {
+    "causal_forest": {
+      "pehe": {
+        "exchange_ticket": 0.07278081402041228,
+        "free_ticket": 0.07596240640928609,
+        "outfit_rec": 0.10904962507069944,
+        "friend_rec": 0.1082089114965716
+      },
+      "pehe_mean": 0.09150043924924238,
+      "corr": {
+        "exchange_ticket": 0.6962237570823758,
+        "free_ticket": 0.24377735273087567,
+        "outfit_rec": 0.40114699409997057,
+        "friend_rec": 0.08999549245081201
+      },
+      "ate_estimated": {
+        "exchange_ticket": 0.050447251664103326,
+        "free_ticket": 0.03980141104944472,
+        "outfit_rec": 0.11702300128983228,
+        "friend_rec": 0.05513653811399872
+      },
+      "ate_true": {
+        "exchange_ticket": 0.06018620800000001,
+        "free_ticket": 0.043875528,
+        "outfit_rec": 0.10721897,
+        "friend_rec": 0.07607004999999999
+      },
+      "best_match": 0.4782,
+      "policy_value": 0.12329622399999998
+    },
+    "dr_learner": {
+      "pehe": {
+        "exchange_ticket": 0.10454171689685575,
+        "free_ticket": 0.10710611204920209,
+        "outfit_rec": 0.1266341987086314,
+        "friend_rec": 0.13873304366879574
+      },
+      "pehe_mean": 0.11925376783087119,
+      "corr": {
+        "exchange_ticket": 0.5925761381113003,
+        "free_ticket": 0.1848320528632362,
+        "outfit_rec": 0.35632347715628165,
+        "friend_rec": 0.09455778561626293
+      },
+      "ate_estimated": {
+        "exchange_ticket": 0.05154534927855293,
+        "free_ticket": 0.040540285177910654,
+        "outfit_rec": 0.11622483143020718,
+        "friend_rec": 0.054498735520846484
+      },
+      "ate_true": {
+        "exchange_ticket": 0.06018620800000001,
+        "free_ticket": 0.043875528,
+        "outfit_rec": 0.10721897,
+        "friend_rec": 0.07607004999999999
+      },
+      "best_match": 0.422,
+      "policy_value": 0.11573568000000001
+    }
+  },
+  "labels": {
+    "none": "지원 없음",
+    "exchange_ticket": "중복 아이템 교환권",
+    "free_ticket": "무료 뽑기티켓",
+    "outfit_rec": "코디 추천",
+    "friend_rec": "친구 추천"
+  },
+  "references": {
+    "same_effect_for_all": {
+      "pehe_mean": 0.10064480416258656,
+      "best_match": 0.4166,
+      "policy_value": 0.10721897
+    },
+    "random_support": {
+      "best_match": 0.2528,
+      "policy_value": 0.072222514
+    },
+    "oracle_policy_value": 0.166859628
+  },
+  "agreement": {
+    "same_best": 0.6552,
+    "corr": {
+      "exchange_ticket": 0.9036357805570235,
+      "free_ticket": 0.7964344653670941,
+      "outfit_rec": 0.8418991226488011,
+      "friend_rec": 0.8275280510923985
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "flag_share": 0.3664,
+  "curve": [
+    {
+      "week": 1,
+      "lstm_auc": 0.5616206995681968,
+      "lstm_recall": 0.43097014925373134,
+      "lightgbm_auc": 0.5531148062752277,
+      "lightgbm_recall": 0.4210199004975124,
+      "baseline_auc": 0.5076711445719515,
+      "baseline_recall": 0.3687810945273632
+    },
+    {
+      "week": 2,
+      "lstm_auc": 0.5808857393457243,
+      "lstm_recall": 0.44465174129353235,
+      "lightgbm_auc": 0.5877718204379049,
+      "lightgbm_recall": 0.4496268656716418,
+      "baseline_auc": 0.5343751283382614,
+      "baseline_recall": 0.40111940298507465
+    },
+    {
+      "week": 3,
+      "lstm_auc": 0.6042375277210645,
+      "lstm_recall": 0.4657960199004975,
+      "lightgbm_auc": 0.603751584060828,
+      "lightgbm_recall": 0.46766169154228854,
+      "baseline_auc": 0.5653667100816672,
+      "baseline_recall": 0.4247512437810945
+    },
+    {
+      "week": 4,
+      "lstm_auc": 0.6338732157314841,
+      "lstm_recall": 0.5093283582089553,
+      "lightgbm_auc": 0.6206526330611095,
+      "lightgbm_recall": 0.48569651741293535,
+      "baseline_auc": 0.5928491570742984,
+      "baseline_recall": 0.4577114427860697
+    },
+    {
+      "week": 5,
+      "lstm_auc": 0.6662212412289965,
+      "lstm_recall": 0.5354477611940298,
+      "lightgbm_auc": 0.6540339649042524,
+      "lightgbm_recall": 0.5149253731343284,
+      "baseline_auc": 0.6316661643140431,
+      "baseline_recall": 0.4987562189054726
+    },
+    {
+      "week": 6,
+      "lstm_auc": 0.7038843958274665,
+      "lstm_recall": 0.5777363184079602,
+      "lightgbm_auc": 0.691129589376232,
+      "lightgbm_recall": 0.5646766169154229,
+      "baseline_auc": 0.6726562133319253,
+      "baseline_recall": 0.5441542288557214
+    },
+    {
+      "week": 7,
+      "lstm_auc": 0.7276684091335774,
+      "lstm_recall": 0.6069651741293532,
+      "lightgbm_auc": 0.7165407484980757,
+      "lightgbm_recall": 0.6001243781094527,
+      "baseline_auc": 0.7044467924234957,
+      "baseline_recall": 0.5901741293532339
+    },
+    {
+      "week": 8,
+      "lstm_auc": 0.746126567926875,
+      "lstm_recall": 0.638681592039801,
+      "lightgbm_auc": 0.7401436215150662,
+      "lightgbm_recall": 0.6200248756218906,
+      "baseline_auc": 0.7250263826797615,
+      "baseline_recall": 0.6262437810945274
+    }
+  ]
+}
