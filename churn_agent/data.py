@@ -32,6 +32,16 @@ VALUE_FORMATS = {
     "flea_recent": "{:.0f}회",
     "flea_change": "주 {:+.1f}회",
     "unresolved_inquiries": "{:.0f}건",
+    "idle_days_now": "{:.0f}일",
+    "idle_gap_max": "{:.0f}일",
+    "notice_popups_recent": "{:.0f}회",
+    "event_gacha_recent": "{:.0f}회",
+    "event_gacha_drop": "{:+.0%}",
+    "event_rate_drop": "{:+.2f}",
+    "mission_days_recent": "{:.0f}일",
+    "maint_hours_recent": "{:.0f}시간",
+    "inquiry_wait_days": "{:.0f}일",
+    "birthday_in_14d": "{:.0f}",
 }
 
 

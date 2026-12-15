@@ -16,7 +16,7 @@ from sklearn.linear_model import LogisticRegression
 from churn_agent.config import ARTIFACT_DIR, FLAG_THRESHOLD, SYNTH_DIR, grade_of
 from ml.common import folds, save_csv, save_json, summarize_scores
 
-METHOD = "platt"  # 지원 없음 집단의 held-out Brier: Platt 0.1920, isotonic 0.1934, 보정 전 0.1933
+METHOD = "platt"  # 지원 없음 집단(1,000명)의 held-out Brier: 보정 전 0.1886, Platt 0.1891, isotonic 0.1916 (보상 확장 후, 개선 없음). 이전 데이터: Platt 0.1920, isotonic 0.1934, 보정 전 0.1933
 
 
 def _logit(p):

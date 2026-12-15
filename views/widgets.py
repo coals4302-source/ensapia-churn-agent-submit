@@ -3,7 +3,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from churn_agent.agent import METHOD_LABELS, default_method, effects_for, what_if
+from churn_agent.agent import METHOD_LABELS, default_method, effects_for, eligible_supports, what_if
 from churn_agent.config import SUPPORT_LABELS, SUPPORTS
 from views.common import grade_badge
 from views.style import status_tag
@@ -44,11 +44,13 @@ def what_if_panel(user_id, risk, grade, key):
         format_func=METHOD_LABELS.get, key=f"{key}_method",
     )
     effects = effects_for(user_id, method)
-    best = max(effects, key=effects.get)
+    options = eligible_supports(user_id)  # 대상 조건을 만족하는 지원만 (churn_agent/rewards.py)
+    best = max(options, key=effects.get)
     chosen = st.radio(
-        "지원을 바꿔 보기", SUPPORTS, index=SUPPORTS.index(best), horizontal=True,
+        "지원을 바꿔 보기", options, index=options.index(best), horizontal=True,
         format_func=SUPPORT_LABELS.get, key=f"{key}_support_{user_id}",
     )
+    st.caption("대상 조건을 만족하는 지원만 보여 줍니다. 효과는 **가상 데이터에서 가정한 값**이며 실제 효과가 아닙니다.")
     after, after_grade = what_if(risk, effects[chosen])
     c1, c2, c3 = st.columns([2, 1, 2])
     c1.markdown(f"**지원 없음**<br>{grade_badge(grade)} 위험도 {risk:.0%}", unsafe_allow_html=True)
@@ -62,12 +64,14 @@ def what_if_panel(user_id, risk, grade, key):
     rows = []
     for m in methods:
         for s, e in effects_for(user_id, m).items():
+            if s not in options:
+                continue
             rows.append({"지원": SUPPORT_LABELS[s], "방법": METHOD_LABELS[m], "이탈 확률 감소(%p)": e * 100})
     chart = (
         alt.Chart(pd.DataFrame(rows))
         .mark_bar()
         .encode(
-            y=alt.Y("지원:N", sort=[SUPPORT_LABELS[s] for s in SUPPORTS], title=None,
+            y=alt.Y("지원:N", sort=[SUPPORT_LABELS[s] for s in options], title=None,
                     axis=alt.Axis(labelLimit=200)),
             yOffset="방법:N",
             x=alt.X("이탈 확률 감소(%p):Q", title="추정 효과: 이탈 확률 감소 (%p, 음수는 역효과)"),

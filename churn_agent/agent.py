@@ -6,10 +6,10 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from churn_agent import bandit, config, memory, policy
+from churn_agent import bandit, config, memory, policy, rewards
 from churn_agent.config import CAUSE_LABELS, SUPPORT_LABELS, SUPPORTS
 from churn_agent.crisis import find_crisis
-from churn_agent.data import load_artifact, load_inquiries, load_json, load_users, reasons_for
+from churn_agent.data import load_artifact, load_features, load_inquiries, load_json, load_users, reasons_for
 from churn_agent.llm import analyze_text
 from churn_agent.memory import FEATURE_CAUSE
 
@@ -42,6 +42,17 @@ def _effects_table():
 def effects_for(user_id, method):
     row = _effects_table().loc[user_id]
     return {s: float(row[f"{method}__{s}"]) for s in SUPPORTS}
+
+
+def eligible_supports(user_id):
+    """대상 조건(churn_agent/rewards.py)을 만족하는 지원. 대상이 아닌 보상은 추천하지 않는다."""
+    row = load_features().loc[user_id]
+    return [s for s in SUPPORTS if rewards.eligible(s, row)]
+
+
+def inquiry_wait_days(user_id):
+    """가장 오래 기다린 미해결 문의의 답변 대기일 (위험 입력이자 문의 답변 '대응'의 표시값, 보상이 아님)."""
+    return float(load_features().loc[user_id, "inquiry_wait_days"])
 
 
 # ---------- 근거 확신 (효과의 불확실성 구간) ----------
@@ -141,10 +152,11 @@ def recommend(user_id, method, excluded=(), salt=0, rules=None, counts=None):
     rules = rules or policy.load()
     effects = effects_for(user_id, method)
     ranked = sorted(effects.items(), key=lambda kv: kv[1], reverse=True)
-    candidates = [s for s, e in ranked if s not in excluded and e >= MIN_EFFECT]
+    eligible = eligible_supports(user_id)
+    candidates = [s for s, e in ranked if s not in excluded and s in eligible and e >= MIN_EFFECT]
     if not candidates:
         return {"ranked": ranked, "default": None, "experiment": None, "draw": None, "probs": {},
-                "evidence": None, "weak": False}
+                "evidence": None, "weak": False, "eligible": eligible}
     counts = memory.counts(rules["memory_cycles"]) if counts is None else counts
     probs = bandit.selection_probs(user_id, effects, candidates, method, counts)
     drawn = bandit.draw(user_id, effects, candidates, method, counts, rules["version"], salt)
@@ -159,6 +171,7 @@ def recommend(user_id, method, excluded=(), salt=0, rules=None, counts=None):
         # 기본 추천의 근거. 약하면 화면은 기본 추천을 확정으로 내지 않고 실험 후보·보류군으로 보낸다.
         "evidence": evidence,
         "weak": bool(evidence and evidence["level"] == EVIDENCE_WEAK),
+        "eligible": eligible,
     }
 
 

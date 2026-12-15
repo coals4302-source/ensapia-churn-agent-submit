@@ -23,6 +23,17 @@ FEATURE_LABELS = {
     "flea_recent": "최근 2주 플리마켓 이용",
     "flea_change": "플리마켓 이용 변화",
     "unresolved_inquiries": "미해결 문의 수",
+    # --- 보상 확장으로 더한 특징값 (대상 조건과 효과의 단서). 접속·비접속 기간은 결과이지 원인이 아니다. ---
+    "idle_days_now": "현재 연속 비접속 일수",
+    "idle_gap_max": "관측 8주 중 최장 비접속 일수",
+    "notice_popups_recent": "최근 2주 공지·광고 팝업 노출 수",
+    "event_gacha_recent": "최근 2주 이벤트 뽑기 횟수",
+    "event_gacha_drop": "이벤트 뽑기 횟수 감소율(직전 4주 대비)",
+    "event_rate_drop": "이벤트 확률 체감 하락(직전 4주 대비)",
+    "mission_days_recent": "최근 2주 일일 미션 완료일",
+    "maint_hours_recent": "최근 4주 겪은 점검 시간",
+    "inquiry_wait_days": "문의 답변 대기일",
+    "birthday_in_14d": "생일 2주 이내(등록자)",
 }
 FEATURES = list(FEATURE_LABELS)
 
@@ -39,6 +50,12 @@ SEQUENCE_COLUMNS = [
     "friend_visits",
     "flea_uses",
     "unresolved_inquiries",
+    "idle_days",
+    "notice_popups",
+    "event_gacha_count",
+    "mission_days",
+    "maintenance_hours",
+    "inquiry_wait_days",
 ]
 
 
@@ -79,6 +96,19 @@ def build_features(weekly: pd.DataFrame, upto: int = N_WEEKS) -> pd.DataFrame:
     out["flea_recent"] = r.flea_uses.sum()
     out["flea_change"] = r.flea_uses.mean() - e.flea_uses.mean()
     out["unresolved_inquiries"] = last.unresolved_inquiries
+    out["idle_days_now"] = last.idle_days
+    out["idle_gap_max"] = last.idle_gap_max
+    out["notice_popups_recent"] = r.notice_popups.sum()
+    out["event_gacha_recent"] = r.event_gacha_count.sum()
+    # 직전 4주(최근 2주 바로 앞)와 비교. 주차가 모자라면 앞의 모든 주를 쓴다.
+    prior = w[(w.week <= upto - 2) & (w.week > upto - 6)].groupby("user_id")
+    prior_count = prior.event_gacha_count.mean()
+    out["event_gacha_drop"] = ((prior_count - r.event_gacha_count.mean()) / prior_count.clip(lower=1)).clip(-1, 1)
+    out["event_rate_drop"] = prior.event_rate.mean() - r.event_rate.mean()
+    out["mission_days_recent"] = r.mission_days.sum()
+    out["maint_hours_recent"] = w[w.week > upto - 4].groupby("user_id").maintenance_hours.sum()
+    out["inquiry_wait_days"] = last.inquiry_wait_days
+    out["birthday_in_14d"] = last.birthday_in_14d
     return out[FEATURES].astype(float).sort_index()
 
 

@@ -1,18 +1,28 @@
 feature,label,mean_abs_shap
-login_recent,최근 2주 주간 접속일,0.34473
-login_drop_rate,접속 감소율,0.22974
-dup_rate,뽑기 중복 획득률,0.14863
-happy_spent_recent,최근 2주 해피 사용량,0.14220
-tenure_days,가입 후 일수,0.09422
-happy_balance,해피 획득/사용 비율,0.07804
-gacha_change,뽑기 횟수 변화,0.06903
-friend_recent,최근 2주 친구 방문 수,0.06774
-flea_recent,최근 2주 플리마켓 이용,0.05111
-happy_earned_recent,최근 2주 해피 획득량,0.04310
-friend_change,친구 방문 변화,0.04210
-spend_change,과금액 변화,0.03313
-login_mean,전체 기간 주간 접속일,0.03091
-flea_change,플리마켓 이용 변화,0.02900
-unresolved_inquiries,미해결 문의 수,0.02843
-gacha_recent,최근 2주 뽑기 횟수,0.02035
-spend_recent,최근 2주 과금액,0.01927
+login_recent,최근 2주 주간 접속일,0.33183
+login_drop_rate,접속 감소율,0.20037
+dup_rate,뽑기 중복 획득률,0.11967
+happy_spent_recent,최근 2주 해피 사용량,0.10368
+event_rate_drop,이벤트 확률 체감 하락(직전 4주 대비),0.08009
+happy_balance,해피 획득/사용 비율,0.07914
+flea_recent,최근 2주 플리마켓 이용,0.07605
+tenure_days,가입 후 일수,0.07599
+friend_recent,최근 2주 친구 방문 수,0.05872
+idle_days_now,현재 연속 비접속 일수,0.05613
+idle_gap_max,관측 8주 중 최장 비접속 일수,0.05571
+gacha_change,뽑기 횟수 변화,0.03567
+event_gacha_drop,이벤트 뽑기 횟수 감소율(직전 4주 대비),0.03471
+spend_change,과금액 변화,0.03392
+mission_days_recent,최근 2주 일일 미션 완료일,0.03297
+friend_change,친구 방문 변화,0.03259
+flea_change,플리마켓 이용 변화,0.02478
+happy_earned_recent,최근 2주 해피 획득량,0.02338
+unresolved_inquiries,미해결 문의 수,0.01928
+spend_recent,최근 2주 과금액,0.01746
+gacha_recent,최근 2주 뽑기 횟수,0.01706
+event_gacha_recent,최근 2주 이벤트 뽑기 횟수,0.01690
+notice_popups_recent,최근 2주 공지·광고 팝업 노출 수,0.01644
+login_mean,전체 기간 주간 접속일,0.01632
+inquiry_wait_days,문의 답변 대기일,0.00771
+maint_hours_recent,최근 4주 겪은 점검 시간,0.00640
+birthday_in_14d,생일 2주 이내(등록자),0.00207

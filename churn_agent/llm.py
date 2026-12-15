@@ -8,6 +8,7 @@ import os
 
 import streamlit as st
 
+from churn_agent import rewards
 from churn_agent.config import CAUSE_LABELS, DATA_DIR, LLM_MODEL, SUPPORT_LABELS
 from churn_agent.crisis import find_crisis
 
@@ -149,6 +150,20 @@ INQUIRY_REPLY = {
             "담당자가 내용을 확인하고 안내해 드릴게요.",
     "source": "fixed",
 }
+# 답변을 오래 기다린 이용자용 기본 답변 초안. 역시 보상이나 처리 시점을 약속하지 않는다. 운영자는 확인하고 승인만 하면 된다.
+INQUIRY_REPLY_LATE = {
+    "title": "답변이 늦어 죄송해요",
+    "body": "안녕하세요, 포켓트윈 운영팀이에요. 보내 주신 문의에 답변이 늦어져 죄송해요. "
+            "담당자가 내용을 확인하고 있고, 확인되는 대로 안내해 드릴게요.",
+    "source": "fixed",
+}
+
+
+def inquiry_reply_for(wait_days):
+    """답변 대기일에 맞는 기본 답변 초안 (고정 문구)."""
+    return INQUIRY_REPLY_LATE if wait_days >= rewards.LATE_REPLY_DAYS else INQUIRY_REPLY
+
+
 # '뽑기 멈춤' 태그가 있을 때 덧붙이는 말. 뽑기나 해피 사용을 권하지 않는다.
 NO_SPEND_LINE = "해피를 쓰지 않아도 이용할 수 있어요."
 

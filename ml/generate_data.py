@@ -14,7 +14,16 @@
 import numpy as np
 import pandas as pd
 
-from churn_agent.config import ARMS, CHURN_WINDOW_DAYS, N_USERS, N_WEEKS, SEED, SYNTH_DIR
+from churn_agent import rewards
+from churn_agent.config import ARMS, CHURN_WINDOW_DAYS, CONTROL_SHARE, N_USERS, N_WEEKS, SEED, SUPPORTS, SYNTH_DIR
+from ml.features import build_features
+
+# 처음 만든 지원 4종. 새 지원을 더해도 아래 난수 흐름은 그대로 두어 기존 로그와 이탈 잡음이 같게 한다.
+OLD_ARMS = ["none", "exchange_ticket", "free_ticket", "outfit_rec", "friend_rec"]
+# 새 로그 열과 새 지원 배정은 따로 만든 난수 흐름을 쓴다 (기존 열의 값을 바꾸지 않기 위해).
+NEW_SEED_OFFSET = 101
+MAINTENANCE_HOURS = {2: 2, 5: 4, 7: 3}  # 주차 -> 점검 시간 (가정)
+BIRTHDAY_SHARE = 0.10  # 가상 분포 가정. 실제로는 2주 안에 생일인 비율이 이보다 훨씬 낮다(약 4%).
 
 CAUSES = ["billing", "currency", "gacha", "content", "relationship", "operation"]
 CAUSE_PREVALENCE = [0.21, 0.26, 0.20, 0.22, 0.20, 0.12]
@@ -63,8 +72,18 @@ def churn_logit(causes, engagement, decline, tenure):
     )
 
 
-def support_shift(arm, causes, tenure):
-    """지원이 이탈 로짓을 바꾸는 양 (음수 = 이탈이 줄어듦). 이것이 '진짜 효과'의 원천."""
+def _dose(gap):
+    """복귀 해피 수량이 클수록 효과가 커지되 수확 체감 (300 -> 0.7, 600 -> 1.0, 1200 -> 1.35)."""
+    amount = np.array([rewards.returning_happy_amount(g) for g in gap], dtype=float)
+    return np.where(amount > 0, np.sqrt(np.maximum(amount, 1) / 600.0), 0.0)
+
+
+def support_shift(arm, causes, tenure, feat=None):
+    """지원이 이탈 로짓을 바꾸는 양 (음수 = 이탈이 줄어듦). 이것이 '진짜 효과'의 원천.
+
+    새 지원 8종의 대상 조건(feat)은 churn_agent/rewards.py 와 같다. 대상이 아닌 이용자의 효과는 0이다
+    (실제로는 대상이 아니라 줄 수 없는 것). 모든 계수는 가정값이다.
+    """
     n = len(tenure)
     new_user = tenure <= 90
     if arm == "none":
@@ -81,7 +100,53 @@ def support_shift(arm, causes, tenure):
     if arm == "friend_rec":
         return (-0.05 - 2.2 * causes["relationship"] ** 2 * np.where(new_user, 1.25, 0.85)
                 - 0.6 * causes["content"] ** 2)
+    c = causes
+    f = feat
+    if arm == "birthday_reward":
+        ok = f["birthday_in_14d"].to_numpy() >= 1
+        return np.where(ok, -0.15 - 1.0 * c["operation"] ** 2 - 0.8 * c["currency"] ** 2, 0.0)
+    if arm == "maintenance_comp":
+        hours = np.minimum(f["maint_hours_recent"].to_numpy(), 5) / 5.0
+        return np.where(hours > 0, -0.04 - hours * (1.5 * c["operation"] ** 2 + 0.5 * c["currency"] ** 2), 0.0)
+    if arm == "happy_mission":
+        # 이미 미션을 많이 하는 이용자는 새로 얻는 해피가 적다.
+        done = np.clip(f["mission_days_recent"].to_numpy() / 14.0, 0, 1)
+        return -0.05 - (1 - 0.5 * done) * (1.9 * c["currency"] ** 2 + 0.5 * c["content"] ** 2)
+    if arm == "returning_happy":
+        gap = f["idle_gap_max"].to_numpy()
+        dose = _dose(gap)
+        return np.where(dose > 0, -0.05 - dose * (1.7 * c["currency"] ** 2 + 0.5 * c["content"] ** 2), 0.0)
+    if arm == "veteran_reward":
+        ok = tenure >= rewards.VETERAN_DAYS
+        return np.where(ok, -0.06 - 1.7 * c["content"] ** 2 - 0.7 * c["gacha"] ** 2, 0.0)
+    if arm == "newbie_reward":
+        ok = tenure <= rewards.NEWBIE_DAYS
+        return np.where(ok, -0.10 - 1.1 * c["currency"] ** 2 - 1.0 * c["gacha"] ** 2 - 0.6 * c["billing"] ** 2, 0.0)
+    if arm == "ad_free_pass":
+        ok = f["notice_popups_recent"].to_numpy() >= rewards.POPUP_HEAVY
+        return np.where(ok, -0.04 - 1.4 * c["billing"] ** 2 - 0.6 * c["operation"] ** 2, 0.0)
+    if arm == "event_gacha_comp":
+        ok = ((f["event_gacha_drop"].to_numpy() >= rewards.EVENT_COUNT_DROP)
+              | (f["event_rate_drop"].to_numpy() >= rewards.EVENT_RATE_DROP))
+        return np.where(ok, -0.05 - 1.7 * c["gacha"] ** 2 - 0.8 * c["currency"] ** 2, 0.0)
     raise ValueError(arm)
+
+
+def day_level_logins(login_days, rng):
+    """주별 접속일수 (n, 8)에서 일 단위 접속 여부 (n, 56)을 무작위 배치로 만든다."""
+    n, weeks = login_days.shape
+    rank = rng.random((n, weeks, 7)).argsort(axis=2).argsort(axis=2)
+    return (rank < login_days[:, :, None]).reshape(n, weeks * 7)
+
+
+def longest_gap(mask):
+    """(n, d) 접속 여부에서 행마다 가장 긴 연속 미접속 일수."""
+    run = np.zeros(len(mask), dtype=int)
+    best = np.zeros(len(mask), dtype=int)
+    for d in range(mask.shape[1]):
+        run = np.where(mask[:, d], 0, run + 1)
+        best = np.maximum(best, run)
+    return best
 
 
 def expected_prob(logit):
@@ -93,6 +158,7 @@ def expected_prob(logit):
 
 def generate(seed=SEED, n=N_USERS):
     rng = np.random.default_rng(seed)
+    rng2 = np.random.default_rng(seed + NEW_SEED_OFFSET)  # 새 로그 열·새 지원 배정 전용
     tenure, payer, causes = draw_users(rng, n)
     user_id = np.array([f"U{i:05d}" for i in range(1, n + 1)])
     total_cause = sum(causes[c] for c in CAUSES)
@@ -110,6 +176,12 @@ def generate(seed=SEED, n=N_USERS):
     base_happy = rng.gamma(8.0, 40.0, n)  # 주간 해피(앱 내 재화) 획득 규모
     happy_use = rng.uniform(0.75, 1.05, n)  # 획득량 대비 사용 성향
     unresolved = np.zeros(n, dtype=int)
+    # --- 새 로그 열의 이용자별 성향 (rng2) ---
+    base_popup = rng2.gamma(5.0, 1.2, n)            # 공지·광고 팝업 노출 규모
+    event_share = rng2.beta(3.0, 3.0, n)            # 뽑기 중 이벤트 뽑기 비중
+    mission_p = rng2.beta(2.5, 2.5, n)              # 일일 미션을 하는 성향
+    birthday = (rng2.random(n) < BIRTHDAY_SHARE).astype(int)
+    wait_weeks = np.zeros(n, dtype=int)
 
     rows = []
     engagement_by_week = []
@@ -153,6 +225,15 @@ def generate(seed=SEED, n=N_USERS):
         resolved = (rng.random(n) < np.where(causes["operation"] > 0.5, 0.15, 0.7)) & (unresolved > 0)
         unresolved = unresolved + new_inquiry.astype(int) - resolved.astype(int)
 
+        # 새 로그 열 (모두 가상). 원인이 행동에 드러나는 방식은 기존 열과 같은 틀이다.
+        popups = rng2.poisson(np.clip(base_popup * (0.4 + activity) * (1 + 0.5 * causes["billing"] * progress), 0.1, None))
+        event_gacha = rng2.binomial(gacha, np.clip(event_share * (1 - 0.6 * causes["gacha"] * progress), 0, 1))
+        event_rate = np.clip(1.0 + rng2.normal(0, 0.08, n) - 0.40 * causes["gacha"] * progress, 0.3, 1.5)
+        missions = rng2.binomial(login_days, np.clip(mission_p * (1 - 0.4 * causes["content"] * progress), 0, 1))
+        affected = rng2.random(n) < (0.35 + 0.6 * activity)
+        maint = np.where(affected, MAINTENANCE_HOURS.get(week, 0), 0)
+        wait_weeks = np.where(unresolved > 0, wait_weeks + 1, 0)
+
         rows.append(
             pd.DataFrame(
                 {
@@ -168,6 +249,13 @@ def generate(seed=SEED, n=N_USERS):
                     "friend_visits": friend,
                     "flea_uses": flea,
                     "unresolved_inquiries": unresolved.copy(),
+                    "notice_popups": popups,
+                    "event_gacha_count": event_gacha,
+                    "event_rate": event_rate.round(3),
+                    "mission_days": missions,
+                    "maintenance_hours": maint,
+                    "inquiry_wait_days": 7 * wait_weeks,
+                    "birthday_in_14d": birthday,
                 }
             )
         )
@@ -178,6 +266,20 @@ def generate(seed=SEED, n=N_USERS):
     inactive = login.index[(login[N_WEEKS - 1] + login[N_WEEKS]) == 0]
     weekly.loc[(weekly.week == N_WEEKS) & weekly.user_id.isin(inactive), "login_days"] = 1
     weekly = weekly.sort_values(["user_id", "week"]).reset_index(drop=True)
+
+    # 일 단위 접속 배치로 비접속 기간 계산: 주말 시점의 연속 비접속 일수, 관측 8주 중 최장 비접속 일수
+    login_matrix = weekly.pivot(index="user_id", columns="week", values="login_days").loc[user_id].to_numpy()
+    days = day_level_logins(login_matrix, rng2)
+    idle_now = np.zeros((n, N_WEEKS), dtype=int)
+    gap_max = np.zeros((n, N_WEEKS), dtype=int)
+    for w in range(1, N_WEEKS + 1):
+        end = 7 * w
+        # 마지막 접속일의 위치 (한 번도 없으면 -1)
+        pos = np.where(days[:, :end].any(axis=1), end - 1 - np.argmax(days[:, :end][:, ::-1], axis=1), -1)
+        idle_now[:, w - 1] = end - 1 - pos
+        gap_max[:, w - 1] = longest_gap(days[:, :end])
+    weekly["idle_days"] = idle_now.reshape(-1)
+    weekly["idle_gap_max"] = gap_max.reshape(-1)
 
     # 접속 감소율: 직전 주들 평균 대비 이번 주 (양수 = 줄었음)
     g = weekly.groupby("user_id")["login_days"]
@@ -191,11 +293,15 @@ def generate(seed=SEED, n=N_USERS):
     decline = np.clip(eng[:, :3].mean(axis=1) - recent_eng, 0, None)
     logit_none = churn_logit(causes, recent_eng, decline, tenure)
 
-    prob = {arm: expected_prob(logit_none + support_shift(arm, causes, tenure)) for arm in ARMS}
+    # 새 지원의 대상 조건과 효과는 앱이 쓰는 특징값(ml/features.py)으로 정한다.
+    feat = build_features(weekly).loc[user_id]
+    prob = {arm: expected_prob(logit_none + support_shift(arm, causes, tenure, feat)) for arm in ARMS}
 
-    campaign = rng.choice(ARMS, size=n)  # 무작위 배정
+    _ = rng.choice(OLD_ARMS, size=n)  # 처음 만들 때 쓴 난수를 그대로 소비해 이후 잡음을 같게 둔다
+    weights = np.array([CONTROL_SHARE] + [(1 - CONTROL_SHARE) / len(SUPPORTS)] * len(SUPPORTS))
+    campaign = rng2.choice(ARMS, size=n, p=weights)  # 무작위 배정 (지원 없음 20%, 나머지 똑같이)
     noise = rng.normal(0, NOISE_SD, n)
-    shift = np.select([campaign == a for a in ARMS], [support_shift(a, causes, tenure) for a in ARMS])
+    shift = np.select([campaign == a for a in ARMS], [support_shift(a, causes, tenure, feat) for a in ARMS])
     churned = (rng.random(n) < sigmoid(logit_none + shift + noise)).astype(int)
     # 결과 구간 14일의 접속일수: 이탈이면 0, 아니면 1 이상
     logins_after = np.where(churned == 1, 0, 1 + rng.binomial(CHURN_WINDOW_DAYS - 1, np.clip(recent_eng, 0.05, 0.95)))
