@@ -33,7 +33,7 @@ EXCLUDE = [
     "data/logs/*", "data/external/*", ".streamlit/secrets.toml", ".env", "*.pyc", "*__pycache__*", ".pytest_cache/*",
     ".venv*", ".ipynb_checkpoints/*", "*.log",
 ]
-RAW_REVIEW_FILES = ["data/googleplay_reviews.csv", "data/appstore_reviews.csv", "data/appstore_kr_reviews.csv"]
+RAW_REVIEW_FILES = ["data/googleplay_reviews.csv", "data/appstore_reviews.csv", "data/appstore_kr_reviews.csv", "data/appstore_kr_rss.csv"]
 TEXT_SUFFIXES = {".md", ".json", ".py", ".txt", ".csv", ".toml", ".ipynb", ".html", ".yml", ".yaml", ".sh", ".cfg", ".gitignore"}
 WINDOW = 25
 MAX_SCAN_BYTES = 6_000_000
@@ -75,7 +75,7 @@ def fingerprint_from(data_dir):
     """원문 리뷰에서 25자 구간의 해시 집합. 원문 자체는 메모리에서도 바로 버린다."""
     import pandas as pd
     hashes = set()
-    for name in ["googleplay_reviews.csv", "appstore_kr_reviews.csv", "appstore_reviews.csv"]:
+    for name in ["googleplay_reviews.csv", "appstore_kr_reviews.csv", "appstore_kr_rss.csv", "appstore_reviews.csv"]:
         p = Path(data_dir) / name
         if not p.exists():
             continue

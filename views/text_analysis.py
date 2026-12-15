@@ -128,6 +128,25 @@ def real_tab():
     st.caption("분기별 리뷰 수: " + " · ".join(f"{q} {k}건" for q, k in sizes.items())
                + " (건수가 적은 분기는 비율이 크게 흔들립니다)")
 
+    st.subheader("별점 1~2점 비율 추이")
+    all_cells = [c for c in data["cells"] if c["source"] in chosen and c["quarter"] != "날짜 없음"]
+    low12 = pd.DataFrame(
+        [{"분기": q, "별점 1~2점 비율": sum(c["low12_n"] for c in g) / sum(c["n"] for c in g), "리뷰 수": sum(c["n"] for c in g)}
+         for q in sorted({c["quarter"] for c in all_cells})
+         for g in [[c for c in all_cells if c["quarter"] == q]]]
+    )
+    if not low12.empty:
+        st.altair_chart(
+            alt.Chart(low12).mark_line(point=True).encode(
+                x=alt.X("분기:O", axis=alt.Axis(labelAngle=0)),
+                y=alt.Y("별점 1~2점 비율:Q", axis=alt.Axis(format="%"), title="그 분기 리뷰 중 별점 1~2점 비율"),
+                tooltip=["분기", alt.Tooltip("별점 1~2점 비율:Q", format=".1%"), "리뷰 수"],
+            ).properties(height=240),
+            width="stretch",
+        )
+        st.caption("선택한 출처 전체 기준입니다 (위 '별점 1~3점만 보기'와 무관). 출처를 Google Play 하나만 고르면 "
+                   "Google Play만의 추이입니다.")
+
     with st.expander("계획서에 정리한 Google Play 불만 (2026-12-11 앱 페이지에 노출된 일부 의견)"):
         for line in PLAN_COMPLAINTS:
             st.markdown(f"- {line}")
