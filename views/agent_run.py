@@ -349,7 +349,7 @@ def message_steps(run):
         st.caption(f"{status_tag('예시')} **미리 저장한 예시 문구** (API 키가 없어 실시간 AI 작성이 아닙니다)"
                    + (f" · {draft['note']}" if draft.get("note") else ""), unsafe_allow_html=True)
     else:
-        st.caption(":material/smart_toy: Claude가 작성")
+        st.caption(":material/smart_toy: AI가 작성")
     if run["feedback"]:
         st.caption("반영한 이전 반려 사유: " + " / ".join(run["feedback"][:3]))
     with st.container(border=True, key="draft_card"):

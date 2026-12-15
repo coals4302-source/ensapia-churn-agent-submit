@@ -127,7 +127,7 @@
 
 **제외:** 실제 메시지 발송, 실제 서비스 연계, 로그인
 
-**기술:** Python, Streamlit, LightGBM, SHAP, PyTorch(LSTM), EconML(Causal Forest, DR-Learner), LLM API. 배포는 Streamlit Community Cloud. 모델은 미리 학습해 결과를 저장하고 화면에서는 불러온다. API 키는 저장소에 올리지 않는다.
+**기술:** Python, Streamlit, LightGBM, SHAP, PyTorch(LSTM), EconML(Causal Forest, DR-Learner), LLM API(문의 분석·메시지 초안·문구 검수는 Anthropic Claude, AI 토론은 Google Gemini). 배포는 Streamlit Community Cloud. 모델은 미리 학습해 결과를 저장하고 화면에서는 불러온다. API 키는 저장소에 올리지 않는다.
 
 ## 5. 심사 기준 대응
 

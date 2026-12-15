@@ -2,12 +2,17 @@
 
 수치와 수정안 후보는 코드가 만든다. AI는 그 후보를 두고 의견 → 반박 → 투표만 한다.
 과반(2표 이상)이 찬성한 수정안만 담당자에게 승인 후보로 올라가고, 반대 의견도 남긴다.
-API 키가 없으면 미리 써 둔 예시 문장에 이번 주기의 수치를 채워 보여준다.
+토론은 Gemini가 한다. 키(GEMINI_API_KEY)가 없거나 오류가 나거나 하루 한도를 넘으면
+미리 써 둔 예시 문장에 이번 주기의 수치를 채워 보여준다.
+AI에게 가는 입력은 evidence_text()가 만든 집계 수치와 수정안 제목뿐이다
+(가상 데이터의 집단별 복귀율·비용·기준 효과. 이용자 개인 정보, 문의·리뷰 원문은 들어가지 않는다).
 """
 import json
+import threading
+from datetime import date
 
-from churn_agent import llm, memory
-from churn_agent.config import SUPPORT_LABELS
+from churn_agent import gemini, llm, memory
+from churn_agent.config import DEBATE_DAILY_CAP, SUPPORT_LABELS
 from churn_agent.data import load_users
 
 ROLES = {
@@ -208,14 +213,33 @@ def _system(role):
     )
 
 
-def live_debate(e, proposals):
+def _check(cast, proposals):
+    """AI 응답이 투표 형식을 지켰는지 확인한다. 어긋나면 LLMError."""
+    try:
+        for r in ROLES:
+            for p in proposals:
+                v = cast[r][p["id"]]
+                if v["vote"] not in VOTES or not isinstance(v["reason"], str):
+                    raise ValueError
+    except (KeyError, TypeError, ValueError) as e:
+        raise llm.LLMError("AI 응답을 읽지 못했습니다.") from e
+
+
+def _statement(call, system, user, say):
+    text = call(system, user, say).get("statement")
+    if not isinstance(text, str) or not text.strip():
+        raise llm.LLMError("AI 응답을 읽지 못했습니다.")
+    return text
+
+
+def live_debate(e, proposals, call=None):
+    call = call or gemini._call
     facts = evidence_text(e) + "\n\n수정안 후보:\n" + "\n".join(f"- ({p['id']}) {p['title']}" for p in proposals)
     say = llm._object({"statement": {"type": "string"}})
-    opinions = {r: llm._call(_system(r), f"{facts}\n\n먼저 네 의견을 말해라.", say)["statement"] for r in ROLES}
+    opinions = {r: _statement(call, _system(r), f"{facts}\n\n먼저 네 의견을 말해라.", say) for r in ROLES}
     transcript = "\n".join(f"{ROLES[r][0]}: {t}" for r, t in opinions.items())
     rebuttals = {
-        r: llm._call(_system(r), f"{facts}\n\n1라운드 의견:\n{transcript}\n\n다른 참가자의 의견에 반박하거나 보완해라.",
-                     say)["statement"]
+        r: _statement(call, _system(r), f"{facts}\n\n1라운드 의견:\n{transcript}\n\n다른 참가자의 의견에 반박하거나 보완해라.", say)
         for r in ROLES
     }
     transcript += "\n" + "\n".join(f"{ROLES[r][0]} (반박): {t}" for r, t in rebuttals.items())
@@ -224,11 +248,30 @@ def live_debate(e, proposals):
          for p in proposals}
     )
     cast = {
-        r: llm._call(_system(r), f"{facts}\n\n토론:\n{transcript}\n\n수정안마다 투표하고 이유를 한 문장으로 말해라.", ballot)
+        r: call(_system(r), f"{facts}\n\n토론:\n{transcript}\n\n수정안마다 투표하고 이유를 한 문장으로 말해라.", ballot)
         for r in ROLES
     }
+    _check(cast, proposals)
     votes = {p["id"]: {r: cast[r][p["id"]] for r in ROLES} for p in proposals}
     return opinions, rebuttals, votes
+
+
+# ---------- 하루 한도 (메모리에만 두는 횟수. 이용자 정보는 저장하지 않는다) ----------
+
+_quota = {"day": None, "used": 0}
+_quota_lock = threading.Lock()
+
+
+def reserve_live_debate():
+    """실시간 토론 1회를 쓸 수 있으면 True 로 횟수를 올린다. 날짜가 바뀌면 0부터."""
+    today = date.today().isoformat()
+    with _quota_lock:
+        if _quota["day"] != today:
+            _quota.update(day=today, used=0)
+        if _quota["used"] >= DEBATE_DAILY_CAP:
+            return False
+        _quota["used"] += 1
+        return True
 
 
 def run(cycle, policy, log):
@@ -236,11 +279,14 @@ def run(cycle, policy, log):
     proposals = proposals_for(evidence, policy)
     source, note = "example", None
     result = None
-    if llm.is_live() and proposals:
-        try:
-            result, source = live_debate(evidence, proposals), "live"
-        except llm.LLMError as err:
-            note = str(err)
+    if gemini.is_live() and proposals:
+        if not reserve_live_debate():
+            note = f"오늘 실시간 AI 토론 한도({DEBATE_DAILY_CAP}회)에 도달해 저장된 예시를 보여줍니다."
+        else:
+            try:
+                result, source = live_debate(evidence, proposals), "live"
+            except llm.LLMError as err:
+                note = str(err)
     opinions, rebuttals, votes = result or example_debate(evidence, proposals)
     return json.loads(json.dumps({
         "cycle": cycle,

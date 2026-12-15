@@ -27,13 +27,17 @@ streamlit run app.py
 ### AI(LLM) 연결 — 선택
 
 API 키가 없어도 모든 화면이 동작합니다. 이때 글 분석·메시지 초안·AI 토론은 **미리 저장한 예시**이며 화면에 그렇게 표시됩니다.
-키가 있으면 `claude-sonnet-5-5`를 실시간으로 호출합니다.
+
+- **Claude**(글 분석·메시지 초안·검수): 키(`ANTHROPIC_API_KEY`)가 있으면 `claude-sonnet-5-5`를 실시간으로 호출합니다.
+- **Gemini**(AI 토론): 키(`GEMINI_API_KEY`)가 있으면 Gemini(`gemini-3.5-flash-lite`, 공식 문서의 안정 모델)가 세 역할의 의견·반박·투표를 만듭니다. 입력은 가상 데이터를 집계한 수치(집단별 복귀율, 가정 비용, 수정안 제목)뿐이며 이용자 개인 정보나 리뷰·문의 원문은 보내지 않습니다. 키가 없거나 오류가 나거나 하루 한도(서버 프로세스당 30회, 한 세션은 시작 후 30초 대기)를 넘으면 저장된 예시 토론으로 대신하고, 그 사실을 화면에 표시합니다. 수정안은 담당자가 승인해야 반영됩니다.
 
 ```bash
 # 방법 1: 환경 변수
 set ANTHROPIC_API_KEY=sk-ant-...        # PowerShell: $env:ANTHROPIC_API_KEY="sk-ant-..."
+set GEMINI_API_KEY=...                  # PowerShell: $env:GEMINI_API_KEY="..."
 # 방법 2: .streamlit/secrets.toml (저장소에 올라가지 않음)
 ANTHROPIC_API_KEY = "sk-ant-..."
+GEMINI_API_KEY = "..."
 ```
 
 ## 2~3분 시연 순서
@@ -215,7 +219,7 @@ Google Play 별점 1~2점 비율은 2024년 4분기 8%에서 2026년 2분기 43%
    - Repository: `coals4302-source/ensapia-churn-agent-submit`
    - Branch: `main`
    - Main file path: `app.py`
-3. `Advanced settings` → **Python version 3.12** → API 키가 있으면 Secrets에 `ANTHROPIC_API_KEY = "sk-ant-..."` 입력
+3. `Advanced settings` → **Python version 3.12** → API 키가 있으면 Secrets에 `ANTHROPIC_API_KEY = "sk-ant-..."`(Claude: 글 분석·메시지 초안·검수)와 `GEMINI_API_KEY = "..."`(Gemini: AI 토론)를 입력. 키는 채팅·저장소에 붙여 넣지 말고 Streamlit Secrets 화면에만 입력
 4. `Deploy`. 몇 분 뒤 URL이 생기면 **휴대폰에서 접속해 확인**합니다.
 
 배포 전에 알아 둘 것
@@ -285,7 +289,7 @@ pytest tests
 ```
 app.py            Streamlit 진입점
 views/            화면
-churn_agent/      에이전트 로직 (추천, LLM, 검수, 위기 감지, 장기 기억, 톰슨 샘플링, AI 토론)
+churn_agent/      에이전트 로직 (추천, LLM(Claude)·gemini(AI 토론), 검수, 위기 감지, 장기 기억, 톰슨 샘플링, AI 토론)
 ml/               데이터 생성, 학습, 평가 (배포에는 필요 없음)
 artifacts/        학습 결과
 data/             가상 데이터 (실제 리뷰 원문은 올리지 않음)

@@ -199,7 +199,7 @@ def review_tab():
 def render():
     header("문의·리뷰 분석", "이탈 사유 · 심각도 · 정서 신호")
     if llm.is_live():
-        st.success("Claude API 연결됨")
+        st.success("AI API 연결됨")
     else:
         st.info("API 키가 없어 가상 문의에는 **미리 저장한 예시 분석**을 보여줍니다.")
     inquiries = load_inquiries()

@@ -4,3 +4,4 @@ pandas>=2.2,<3
 numpy>=1.26,<3
 altair>=5.3,<7
 anthropic>=0.60
+google-genai>=1.0

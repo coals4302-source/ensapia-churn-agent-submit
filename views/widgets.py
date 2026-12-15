@@ -29,7 +29,7 @@ def analysis_result(analysis):
         st.caption(EXAMPLE_BADGE + (f" · {analysis['note']}" if analysis.get("note") else ""),
                    unsafe_allow_html=True)
     else:
-        st.caption(":material/smart_toy: Claude 실시간 분석")
+        st.caption(":material/smart_toy: AI 실시간 분석")
     st.markdown(f"**이탈 사유** {analysis['reason']} · **심각도** {analysis['severity']} · "
                 f"**정서 신호** {analysis['emotion']}")
     st.write(f"**요약** {analysis['summary']}")

@@ -55,6 +55,12 @@ def run_checks(root=ROOT, smoke=False):
     except Exception:  # noqa: BLE001
         add("WARN", "import anthropic", "없어도 저장된 예시로 동작")
 
+    try:
+        importlib.import_module("google.genai")
+        add("OK", "import google.genai", "GEMINI_API_KEY 가 있으면 실시간 AI 토론, 없으면 저장된 예시")
+    except Exception:  # noqa: BLE001
+        add("WARN", "import google.genai", "없어도 저장된 예시 토론으로 동작")
+
     for rel in REQUIRED_FILES:
         add("OK" if (root / rel).exists() else "FAIL", rel)
 

@@ -47,6 +47,10 @@ TENURE_GROUPS = ["가입 초기", "정착기", "장기 이용"]
 SPEND_TIERS = ["무과금", "소액 과금", "고액 과금"]
 
 LLM_MODEL = "claude-sonnet-5-5"
+# AI 토론 전용. Gemini API 공식 문서의 안정(Stable) 모델 코드. 화면·환경 변수로 바꿀 수 없다.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+DEBATE_COOLDOWN_SECONDS = 30   # 한 세션에서 'AI 토론 시작'을 다시 누를 수 있기까지
+DEBATE_DAILY_CAP = 30          # 서버 한 프로세스가 하루에 하는 실시간 토론 수
 
 
 def grade_of(risk: float) -> str:

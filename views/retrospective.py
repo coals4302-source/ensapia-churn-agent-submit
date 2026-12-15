@@ -1,12 +1,13 @@
 """되돌아보기: 14일 결과 → AI 토론 → 수정안 → 담당자 승인 → 바로 대응에 반영."""
+import time
 from datetime import datetime
 
 import pandas as pd
 import streamlit as st
 
-from churn_agent import arena, llm, memory, policy
+from churn_agent import arena, gemini, memory, policy
 from churn_agent.agent import KST, compare_rules, read_log, run_next_cycle
-from churn_agent.config import SUPPORT_LABELS, SUPPORTS
+from churn_agent.config import DEBATE_COOLDOWN_SECONDS, SUPPORT_LABELS, SUPPORTS
 from views.common import FLOW_ASSUMPTION_NOTE, header
 from views.style import status_tag
 
@@ -46,11 +47,11 @@ def result_section(cycle):
 
 def debate_section(debate):
     if debate["source"] == "example":
-        st.caption(f"{status_tag('예시')} **미리 저장한 예시 토론** (API 키가 없어 실시간 AI 토론이 아닙니다. "
+        st.caption(f"{status_tag('예시')} **미리 저장한 예시 토론** (실시간 AI 토론이 아닙니다. "
                    "써 둔 문장에 이번 주기의 수치를 채웠고, 표는 정해진 규칙으로 매깁니다.)"
                    + (f" · {debate['note']}" if debate.get("note") else ""), unsafe_allow_html=True)
     else:
-        st.caption(":material/smart_toy: Claude 세 역할의 실시간 토론")
+        st.caption(":material/smart_toy: AI 세 역할의 실시간 토론 (입력은 가상 데이터를 집계한 수치뿐)")
     for title, key in [("1라운드 · 의견", "opinions"), ("2라운드 · 반박", "rebuttals")]:
         st.markdown(f"**{title}**")
         for role, text in debate[key].items():
@@ -160,10 +161,17 @@ def review_tab():
 
     debate = st.session_state.get("debate")
     if not debate or debate["cycle"] != cycle:
+        wait = DEBATE_COOLDOWN_SECONDS - (time.time() - st.session_state.get("debate_last_start", 0))
         if st.button("🏟️ AI 토론 시작", type="primary"):
-            with st.spinner("세 역할이 토론 중…"):
-                st.session_state["debate"] = arena.run(cycle, rules, read_log())
-            st.rerun()
+            if wait > 0:
+                st.info(f"방금 토론을 시작했습니다. {int(wait) + 1}초 뒤에 다시 시작할 수 있습니다.")
+            else:
+                st.session_state["debate_last_start"] = time.time()
+                with st.spinner("세 역할이 토론 중…"):
+                    st.session_state["debate"] = arena.run(cycle, rules, read_log())
+                st.rerun()
+        st.caption("AI에게는 가상 데이터를 집계한 수치만 보내며, "
+                   "API 키가 없으면 저장된 예시 토론을 보여줍니다. 수정안은 담당자가 승인해야 반영됩니다.")
         comparison_section(rules)
         return
     debate_section(debate)
@@ -217,8 +225,8 @@ def memory_tab():
 def render():
     header("AI 토론", "지원이 효과가 있었는지 되돌아보고 다음 판단을 바꿉니다")
     st.caption(FLOW_ASSUMPTION_NOTE)
-    if not llm.is_live():
-        st.info("API 키가 없어 토론은 **미리 저장한 예시**를 사용합니다. 결과 집계, 투표 집계, 규칙 반영은 실제로 동작합니다.")
+    if not gemini.is_live():
+        st.info("API 키가 없어 AI 토론은 **미리 저장한 예시**를 사용합니다. 결과 집계, 투표 집계, 규칙 반영은 실제로 동작합니다.")
     t1, t2 = st.tabs(["회고 진행", "장기 기억"])
     with t1:
         review_tab()
