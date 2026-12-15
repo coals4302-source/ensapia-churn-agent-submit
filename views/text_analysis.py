@@ -81,22 +81,23 @@ def real_tab():
         return
     total = sum(s["n"] for s in sources)
     st.markdown(
-        f"**실제 리뷰 {total:,}건의 집계** · {min(s['first_date'] for s in sources)} ~ "
+        f"**수집 리뷰 기록 {total:,}건의 집계** · {min(s['first_date'] for s in sources)} ~ "
         f"{max(s['last_date'] for s in sources)} · 평균 별점 {sum(s['rating_sum'] for s in sources) / total:.1f}"
     )
     st.dataframe(
-        [{"출처": s["source"], "수집": s["how"], "건수": s["n"], "별점 1~3점": s["low_n"],
+        [{"출처": s["source"], "수집": s["how"], "수집 기록": s["n"], "별점 1~3점": s["low_n"],
           "평균 별점": round(s["rating_sum"] / s["n"], 2),
           "기간": f"{s['first_date']} ~ {s['last_date']}"} for s in sources],
         hide_index=True, width="stretch",
     )
-    st.caption("분류는 **키워드 규칙**입니다 (AI가 아니며 사람이 검증한 라벨도 아닙니다). 한 리뷰가 여러 항목에 "
-               "들어갈 수 있고, 돌려 말한 불만은 놓칩니다. 리뷰 원문은 저장소와 앱에 두지 않습니다.")
+    st.caption("같은 문구도 별도 게시 기록일 수 있어 문구만으로 제외하지 않았습니다. 리뷰·작성자 ID가 없어 "
+               "고유 작성 건수는 확인할 수 없습니다. 분류는 **키워드 규칙**(AI·사람 검수 라벨 아님)이며 "
+               "한 기록이 여러 항목에 들어가거나 돌려 말한 불만을 놓칠 수 있습니다. 원문은 앱에 두지 않습니다.")
 
     low_only = st.checkbox("별점 1~3점 리뷰만 보기")
     cells = [c for c in data["cells"] if c["source"] in chosen and (c["low"] or not low_only)]
     n = sum(c["n"] for c in cells)
-    st.subheader(f"어떤 불만이 많은가 ({n:,}건 중)")
+    st.subheader(f"어떤 불만이 많은가 (수집 기록 {n:,}건 중)")
     base = alt.Chart(mention_share(cells)).encode(
         y=alt.Y("항목:N", sort="-x", title=None, axis=alt.Axis(labelLimit=160)),
         x=alt.X("비율:Q", axis=alt.Axis(format="%"), title="언급한 리뷰 비율"),

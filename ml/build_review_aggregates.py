@@ -1,4 +1,4 @@
-"""실제 리뷰 원문(로컬 CSV)에서 집계만 뽑아 artifacts/review_aggregates.json 을 만든다.
+"""수집 리뷰 기록(로컬 CSV)에서 집계만 뽑아 artifacts/review_aggregates.json 을 만든다.
 
 원문은 저장소에 올리지 않는다(.gitignore). 앱은 이 집계 파일만 읽는다.
 집계에는 리뷰 글, 인용, 작성자 정보가 들어가지 않는다.
@@ -6,17 +6,13 @@
 필요한 로컬 파일 (rating, date, text 열, title 열은 있으면 함께 봄):
   googleplay_reviews.csv, appstore_kr_reviews.csv, appstore_kr_rss.csv(선택), appstore_reviews.csv
 
-중복 제거: 같은 글이 여러 파일·여러 번 들어 있을 수 있어(수집 겹침, RSS 재수집) 집계 전에 지운다.
-  비교 키 = (제목 + 줄바꿈 + 본문)을 NFKC 정규화 → 소문자 → 글자·숫자·밑줄이 아닌 문자 모두 제거.
-  출처 순서(SOURCES 순서, 같은 출처 안에서는 파일 순서)로 훑어 처음 나온 행만 남긴다. 출처가 달라도 같은 키면 중복이다.
-  키가 빈 행(이모지·기호뿐인 글)은 서로 같은 것으로 보아 한 건만 남는다.
+같은 문구도 게시 날짜가 다르면 별개의 리뷰 기록일 수 있다. 안정적인 리뷰 ID가
+없으므로 문구 일치만으로 행을 지우지 않는다. 수집 기록 수는 고유 작성자 수가 아니다.
 
-실행: python -m ml.build_review_aggregates [원문 폴더, 기본 data/]
+실행: python -m ml.build_review_aggregates [원문 폴더 또는 병합 CSV, 기본 data/]
       --label-sample 을 붙이면 사람이 라벨을 붙일 30건(data/reviews_label_sample30.csv)도 만든다.
 """
-import re
 import sys
-import unicodedata
 from pathlib import Path
 
 import pandas as pd
@@ -35,6 +31,8 @@ OPTIONAL = {"appstore_kr_rss.csv"}
 
 
 def load(raw_dir: Path) -> pd.DataFrame:
+    if raw_dir.is_file():
+        return load_merged(raw_dir)
     frames = []
     for source, (names, _) in SOURCES.items():
         for name in names:
@@ -53,14 +51,28 @@ def load(raw_dir: Path) -> pd.DataFrame:
     return df
 
 
-def dedupe_key(text) -> str:
-    """NFKC → 소문자 → 글자·숫자·밑줄 외 문자 제거."""
-    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", str(text)).lower())
-
-
-def dedupe(df: pd.DataFrame) -> pd.DataFrame:
-    """같은 키의 행은 처음 나온 것만 남긴다 (출처가 달라도)."""
-    return df[~df.text.map(dedupe_key).duplicated()].reset_index(drop=True)
+def load_merged(path: Path) -> pd.DataFrame:
+    """Read the team's combined CSV without using its unverified duplicate flag."""
+    raw = pd.read_csv(path, encoding="utf-8-sig")
+    required = {"store", "country", "rating", "date", "text"}
+    missing = required - set(raw.columns)
+    if missing:
+        raise ValueError(f"병합 리뷰 CSV에 필요한 열이 없습니다: {sorted(missing)}")
+    source = raw.apply(
+        lambda r: "Google Play" if r["store"] == "Google Play"
+        else ("App Store 한국" if r["store"] == "App Store" and r["country"] == "kr"
+              else "App Store 미국" if r["store"] == "App Store" and r["country"] == "us"
+              else None), axis=1,
+    )
+    if source.isna().any():
+        raise ValueError("병합 리뷰 CSV에 알 수 없는 스토어·국가 조합이 있습니다")
+    text = raw["text"].fillna("").astype(str)
+    if "title" in raw:
+        text = raw["title"].fillna("").astype(str) + "\n" + text
+    return pd.DataFrame({
+        "source": source, "rating": pd.to_numeric(raw["rating"], errors="raise"),
+        "date": pd.to_datetime(raw["date"], errors="coerce"), "text": text,
+    })
 
 
 def aggregate(df: pd.DataFrame, raw_n: int | None = None) -> dict:
@@ -97,9 +109,9 @@ def aggregate(df: pd.DataFrame, raw_n: int | None = None) -> dict:
             }
         )
     return {
-        "method": "키워드 규칙 분류 (AI 아님, 사람 검증 전), 중복 제거 후 집계",
+        "method": "수집 리뷰 기록 전체의 키워드 규칙 분류 (AI 아님, 사람 검증 전). 같은 문구도 별개 기록일 수 있어 문구만으로 제외하지 않음",
         "raw_rows": int(raw_n if raw_n is not None else len(df)),
-        "unique_rows": int(len(df)),
+        "collected_rows": int(len(df)),
         "sources": sources,
         "cells": cells,
     }
@@ -117,11 +129,10 @@ def label_sample(df: pd.DataFrame):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    raw = load(Path(args[0]) if args else DATA_DIR)
-    df = dedupe(raw)
-    result = aggregate(df, len(raw))
+    df = load(Path(args[0]) if args else DATA_DIR)
+    result = aggregate(df)
     save_json("review_aggregates.json", result)
-    print(f"{len(raw)}행 읽음 -> 중복 {len(raw) - len(df)}건 제거 -> {len(df)}건 집계 -> artifacts/review_aggregates.json")
+    print(f"수집 리뷰 기록 {len(df)}행 전체 집계 -> artifacts/review_aggregates.json")
     for s in result["sources"]:
         print(f"  {s['source']}: {s['n']}건")
     for c in CATEGORIES:
