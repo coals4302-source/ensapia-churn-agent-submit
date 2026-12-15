@@ -11,7 +11,7 @@ import json
 import threading
 from datetime import date
 
-from churn_agent import gemini, llm, memory, rewards
+from churn_agent import gemini, llm, memory
 from churn_agent.config import DEBATE_DAILY_CAP, SUPPORT_LABELS
 from churn_agent.data import load_users
 
@@ -22,7 +22,7 @@ ROLES = {
 }
 VOTES = ["찬성", "반대", "보류"]
 # 1명에게 지원할 때의 비용 (가정값, 원). 실제 값은 운영팀에 확인해야 한다.
-UNIT_COST = rewards.UNIT_COST
+UNIT_COST = {"exchange_ticket": 300, "free_ticket": 500, "outfit_rec": 50, "friend_rec": 50}
 THRESHOLD_STEP = 0.05
 MIN_WARNING = 0.25
 SOFT_TONE = "부드럽게"

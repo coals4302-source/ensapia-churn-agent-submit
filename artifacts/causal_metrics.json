@@ -2,125 +2,61 @@
   "methods": {
     "causal_forest": {
       "pehe": {
-        "exchange_ticket": 0.0827002043290665,
-        "free_ticket": 0.08767688533526434,
-        "outfit_rec": 0.1208934081117048,
-        "friend_rec": 0.10968587808366902,
-        "birthday_reward": 0.07178310753077864,
-        "maintenance_comp": 0.06901165231159238,
-        "happy_mission": 0.10278013296149416,
-        "returning_happy": 0.08032633178965658,
-        "veteran_reward": 0.07976786773144579,
-        "newbie_reward": 0.07712345839738871,
-        "ad_free_pass": 0.061757194325138945,
-        "event_gacha_comp": 0.08277886873168103
+        "exchange_ticket": 0.07278081402041228,
+        "free_ticket": 0.07596240640928609,
+        "outfit_rec": 0.10904962507069944,
+        "friend_rec": 0.1082089114965716
       },
-      "pehe_mean": 0.0855237491365734,
+      "pehe_mean": 0.09150043924924238,
       "corr": {
-        "exchange_ticket": 0.6046693829623093,
-        "free_ticket": 0.1427382534092644,
-        "outfit_rec": 0.2050873251287925,
-        "friend_rec": 0.06955974157834703,
-        "birthday_reward": -0.014538857413108437,
-        "maintenance_comp": 0.006160150420946136,
-        "happy_mission": 0.04220564372893663,
-        "returning_happy": 0.08027746926372392,
-        "veteran_reward": 0.22310335148461702,
-        "newbie_reward": 0.11805597022730832,
-        "ad_free_pass": -0.04264965630251542,
-        "event_gacha_comp": 0.17116244544259174
+        "exchange_ticket": 0.6962237570823758,
+        "free_ticket": 0.24377735273087567,
+        "outfit_rec": 0.40114699409997057,
+        "friend_rec": 0.08999549245081201
       },
       "ate_estimated": {
-        "exchange_ticket": 0.03896052781738278,
-        "free_ticket": 0.053721191408411764,
-        "outfit_rec": 0.0874179705266166,
-        "friend_rec": 0.07150363147680992,
-        "birthday_reward": -0.03528624568548035,
-        "maintenance_comp": 0.019532375074161428,
-        "happy_mission": 0.05233117792265218,
-        "returning_happy": 0.005498454509769317,
-        "veteran_reward": 0.03523955789440187,
-        "newbie_reward": -0.020591303394687316,
-        "ad_free_pass": -0.023881479438406513,
-        "event_gacha_comp": 0.03353474897781088
+        "exchange_ticket": 0.050447251664103326,
+        "free_ticket": 0.03980141104944472,
+        "outfit_rec": 0.11702300128983228,
+        "friend_rec": 0.05513653811399872
       },
       "ate_true": {
         "exchange_ticket": 0.06018620800000001,
         "free_ticket": 0.043875528,
         "outfit_rec": 0.10721897,
-        "friend_rec": 0.07607004999999999,
-        "birthday_reward": 0.006536992000000001,
-        "maintenance_comp": 0.034206472,
-        "happy_mission": 0.07304743200000001,
-        "returning_happy": 0.029819788,
-        "veteran_reward": 0.030894407999999998,
-        "newbie_reward": 0.021405083999999998,
-        "ad_free_pass": 0.0069747920000000005,
-        "event_gacha_comp": 0.033427465999999996
+        "friend_rec": 0.07607004999999999
       },
-      "best_match": 0.25,
-      "policy_value": 0.0993257
+      "best_match": 0.4782,
+      "policy_value": 0.12329622399999998
     },
     "dr_learner": {
       "pehe": {
-        "exchange_ticket": 0.13797338467987774,
-        "free_ticket": 0.13841622382173382,
-        "outfit_rec": 0.16009685880259733,
-        "friend_rec": 0.15770851513509432,
-        "birthday_reward": 0.12820543560203188,
-        "maintenance_comp": 0.12696275691368653,
-        "happy_mission": 0.15804040434310596,
-        "returning_happy": 0.13098808815345836,
-        "veteran_reward": 0.1285381975088237,
-        "newbie_reward": 0.1273580195326153,
-        "ad_free_pass": 0.11353160190192524,
-        "event_gacha_comp": 0.12892134699779345
+        "exchange_ticket": 0.10454171689685575,
+        "free_ticket": 0.10710611204920209,
+        "outfit_rec": 0.1266341987086314,
+        "friend_rec": 0.13873304366879574
       },
-      "pehe_mean": 0.1363950694493953,
+      "pehe_mean": 0.11925376783087119,
       "corr": {
-        "exchange_ticket": 0.5250654323086453,
-        "free_ticket": 0.08530770421644669,
-        "outfit_rec": 0.13718389458727429,
-        "friend_rec": 0.08745016674070497,
-        "birthday_reward": -0.03099897704864188,
-        "maintenance_comp": -0.014819728775650737,
-        "happy_mission": 0.006927531810944052,
-        "returning_happy": -0.022466110500560577,
-        "veteran_reward": 0.2534211386084427,
-        "newbie_reward": 0.12716233176087727,
-        "ad_free_pass": -0.000505954442092202,
-        "event_gacha_comp": 0.1890408722550853
+        "exchange_ticket": 0.5925761381113003,
+        "free_ticket": 0.1848320528632362,
+        "outfit_rec": 0.35632347715628165,
+        "friend_rec": 0.09455778561626293
       },
       "ate_estimated": {
-        "exchange_ticket": 0.03857491928224983,
-        "free_ticket": 0.05668772903277418,
-        "outfit_rec": 0.0892866563232459,
-        "friend_rec": 0.07336256474767651,
-        "birthday_reward": -0.0345787494631645,
-        "maintenance_comp": 0.021011102320197154,
-        "happy_mission": 0.056990737436509904,
-        "returning_happy": 0.005009284920549866,
-        "veteran_reward": 0.039112456005362874,
-        "newbie_reward": -0.01903378100889629,
-        "ad_free_pass": -0.022417469674661933,
-        "event_gacha_comp": 0.03637926638121378
+        "exchange_ticket": 0.05154534927855293,
+        "free_ticket": 0.040540285177910654,
+        "outfit_rec": 0.11622483143020718,
+        "friend_rec": 0.054498735520846484
       },
       "ate_true": {
         "exchange_ticket": 0.06018620800000001,
         "free_ticket": 0.043875528,
         "outfit_rec": 0.10721897,
-        "friend_rec": 0.07607004999999999,
-        "birthday_reward": 0.006536992000000001,
-        "maintenance_comp": 0.034206472,
-        "happy_mission": 0.07304743200000001,
-        "returning_happy": 0.029819788,
-        "veteran_reward": 0.030894407999999998,
-        "newbie_reward": 0.021405083999999998,
-        "ad_free_pass": 0.0069747920000000005,
-        "event_gacha_comp": 0.033427465999999996
+        "friend_rec": 0.07607004999999999
       },
-      "best_match": 0.1992,
-      "policy_value": 0.08659857
+      "best_match": 0.422,
+      "policy_value": 0.11573568000000001
     }
   },
   "labels": {
@@ -128,43 +64,27 @@
     "exchange_ticket": "중복 아이템 교환권",
     "free_ticket": "무료 뽑기티켓",
     "outfit_rec": "코디 추천",
-    "friend_rec": "친구 추천",
-    "birthday_reward": "생일 해피 보상",
-    "maintenance_comp": "점검 보상",
-    "happy_mission": "일일 미션 해피",
-    "returning_happy": "복귀 해피",
-    "veteran_reward": "고인물 보상",
-    "newbie_reward": "신규 유저 보상",
-    "ad_free_pass": "광고·공지 팝업 제외권",
-    "event_gacha_comp": "이벤트 가챠 보전"
+    "friend_rec": "친구 추천"
   },
   "references": {
     "same_effect_for_all": {
-      "pehe_mean": 0.08186792648788481,
-      "best_match": 0.2376,
-      "policy_value": 0.093448152
+      "pehe_mean": 0.10064480416258656,
+      "best_match": 0.4166,
+      "policy_value": 0.10721897
     },
     "random_support": {
-      "best_match": 0.0774,
-      "policy_value": 0.044100636
+      "best_match": 0.2528,
+      "policy_value": 0.072222514
     },
-    "oracle_policy_value": 0.173381102
+    "oracle_policy_value": 0.166859628
   },
   "agreement": {
-    "same_best": 0.4602,
+    "same_best": 0.6552,
     "corr": {
-      "exchange_ticket": 0.7943953885982137,
-      "free_ticket": 0.6630167139639126,
-      "outfit_rec": 0.8105109415220498,
-      "friend_rec": 0.7521313557597256,
-      "birthday_reward": 0.7096261276988737,
-      "maintenance_comp": 0.7354192642665653,
-      "happy_mission": 0.6195520349613843,
-      "returning_happy": 0.6885595823384802,
-      "veteran_reward": 0.7291912446911248,
-      "newbie_reward": 0.7186419269674216,
-      "ad_free_pass": 0.6879048257767727,
-      "event_gacha_comp": 0.7641422493933993
+      "exchange_ticket": 0.9036357805570235,
+      "free_ticket": 0.7964344653670941,
+      "outfit_rec": 0.8418991226488011,
+      "friend_rec": 0.8275280510923985
     }
   }
 }

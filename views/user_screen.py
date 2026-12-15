@@ -8,9 +8,7 @@ from churn_agent.config import SUPPORT_LABELS
 from views.common import header
 
 ICONS = {"exchange_ticket": "swap_horiz", "free_ticket": "confirmation_number", "outfit_rec": "checkroom",
-         "friend_rec": "group", "birthday_reward": "cake", "maintenance_comp": "build_circle",
-         "happy_mission": "task_alt", "returning_happy": "waving_hand", "veteran_reward": "military_tech",
-         "newbie_reward": "emoji_events", "ad_free_pass": "notifications_off", "event_gacha_comp": "event"}
+         "friend_rec": "group"}
 APPROVED = ("승인", "수정 후 승인")
 
 

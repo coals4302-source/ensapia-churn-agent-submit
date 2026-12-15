@@ -110,39 +110,9 @@ def lstm_tab():
     st.caption("예측 대상은 항상 '8주차 이후 14일 미접속'입니다. 주차가 이를수록 대상 시점까지 멀어 어렵습니다.")
 
 
-# 보상 4종일 때의 기록값 (f2d2c42의 artifacts). 가상 데이터 기준이며 실제 효과가 아니다.
-PREVIOUS = {"auc": 0.7397, "pehe_cf": 0.0915, "pehe_dr": 0.1193, "best_cf": 0.478, "best_dr": 0.422}
-
-
-def rewards_and_before_after():
-    """보상 12종 표(대응 불만·타깃 원인·대상 조건·비용 가정)와 보상 확장 전후 지표."""
-    from churn_agent import rewards
-    from churn_agent.config import CAUSE_LABELS
-    st.subheader("보상 12종: 대응하는 불만 · 타깃 원인 · 대상 조건 · 비용 가정")
-    st.caption("**가상 데이터 가정값이며 실험 전에는 확인할 수 없습니다.** 금액·수량·효과는 실제 서비스 값이 아닙니다 (해피 1 ≈ 0.55원 가정). "
-               "운영자 소통은 보상이 아니라 문의 답변 승인 흐름입니다.")
-    st.dataframe([{"지원": SUPPORT_LABELS[k], "내용": v["content"], "대응하는 불만": v["complaint"],
-                   "타깃 원인": CAUSE_LABELS.get(v["cause"], v["cause"]), "대상 조건": v["target"],
-                   "비용 가정(1명, 원)": v["cost"]} for k, v in rewards.CATALOG.items()],
-                 hide_index=True, width="stretch")
-    cm, am = load_json("causal_metrics.json"), load_json("classifier_metrics.json")
-    st.subheader("보상 확장 전후 지표 (4종 → 12종, 가상 데이터)")
-    cf, dr = cm["methods"]["causal_forest"], cm["methods"]["dr_learner"]
-    st.dataframe([
-        {"지표": "이탈 예측 AUC (LightGBM, 전체)", "이전 (4종)": PREVIOUS["auc"], "새 (12종)": round(am["all"]["model"]["auc"], 4)},
-        {"지표": "Causal Forest PEHE (작을수록 좋음)", "이전 (4종)": PREVIOUS["pehe_cf"], "새 (12종)": round(cf["pehe_mean"], 4)},
-        {"지표": "DR-Learner PEHE (작을수록 좋음)", "이전 (4종)": PREVIOUS["pehe_dr"], "새 (12종)": round(dr["pehe_mean"], 4)},
-        {"지표": "Causal Forest 최선 지원 일치율", "이전 (4종)": f"{PREVIOUS['best_cf']:.1%}", "새 (12종)": f"{cf['best_match']:.1%}"},
-        {"지표": "DR-Learner 최선 지원 일치율", "이전 (4종)": f"{PREVIOUS['best_dr']:.1%}", "새 (12종)": f"{dr['best_match']:.1%}"},
-    ], hide_index=True, width="stretch")
-    st.caption("처치가 4개에서 12개로 늘어 처치당 표본이 줄었고 효과 추정은 나빠졌습니다. 방법(Causal Forest, DR-Learner, LightGBM, LSTM)은 바꾸지 않았습니다. "
-               "SHAP은 이탈 예측 변수의 기여도이며 보상 효과가 아닙니다. 보상 효과는 Causal Forest의 추정치입니다.")
-
-
 def causal_tab():
     m = load_json("causal_metrics.json")
     ref = m["references"]
-    rewards_and_before_after()
     st.subheader("1단계: 정답이 있는 검증 (가상 데이터)")
     rows = []
     for key, label in METHOD_LABELS.items():
@@ -172,8 +142,6 @@ def causal_tab():
                            "평균 효과 정답(%p)": round(r["ate_true"][s] * 100, 1)})
     st.dataframe(pd.DataFrame(detail).sort_values(["지원", "방법"]), hide_index=True, width="stretch")
 
-    within_block()
-
     st.subheader("민감도 분석")
     s = load_artifact("sensitivity.csv")
     s = s.rename(columns={"scenario": "조건", "method": "방법", "pehe_mean": "PEHE",
@@ -182,55 +150,6 @@ def causal_tab():
     st.dataframe(s.round(4).fillna(""), hide_index=True, width="stretch")
     st.caption("'플라시보'와 '비무작위 배정'의 PEHE·일치율은 일부러 망가뜨린 조건의 값입니다. "
                "플라시보는 평균 효과 크기가 0에 가까워야 정상입니다.")
-
-
-def _ci_text(mean, low, high):
-    if pd.isna(mean):
-        return "-"
-    return f"{mean * 100:+.1f}%p ({low * 100:+.1f} ~ {high * 100:+.1f})" if pd.notna(low) else f"{mean * 100:+.1f}%p"
-
-
-def within_block():
-    """대상 조건 안에서 비교한 보완 추정과 이탈 이유별 집단 효과 (ml/train_groups.py). 가상 데이터 기준."""
-    m = load_json("within_metrics.json")
-    groups = load_artifact("group_effects.csv")
-    if not m or groups is None:
-        return
-    st.subheader("보완: 대상 조건 안에서 비교한 추정 (같은 Causal Forest·DR-Learner)")
-    st.caption("보상마다 대상 조건에 해당하는 이용자 중 그 보상을 받은 쪽과 지원 없음 쪽만 모아 다시 추정했습니다. "
-               "**가상 데이터이며 실제 효과가 아닙니다.** 구간이 0을 포함하는 보상도 지우지 않고 그대로 보여 줍니다.")
-    rows = []
-    for s_, r in m["per_reward"].items():
-        rows.append({"보상": SUPPORT_LABELS[s_], "대상 이용자": r["n_eligible"], "받은 쪽/지원 없음": f"{r['n_treated']}/{r['n_control']}",
-                     "근거 약함 비율 (전체 모형 → 대상 안 비교)": f"{r['weak_share']['main']:.0%} → {r['weak_share']['within']:.0%}",
-                     "평균 구간 폭 (%p)": f"{r['width']['main'] * 100:.1f} → {r['width']['within'] * 100:.1f}",
-                     "CF PEHE (전 → 후)": f"{r['main']['causal_forest']['pehe']:.3f} → {r['within']['causal_forest']['pehe']:.3f}"})
-    st.dataframe(rows, hide_index=True, width="stretch")
-    w = m["weak_share_weighted"]
-    st.caption(f"대상 인원으로 가중한 근거 약함 비율: {w['main']:.0%} → {w['within']:.0%}. 구간 폭도 함께 줄었는지는 표를 보세요.")
-
-    st.subheader("이탈 이유별 집단의 평균 효과와 95% 구간")
-    names = {SUPPORT_LABELS[s_]: s_ for s_ in SUPPORTS}
-    pick = names[st.selectbox("보상", list(names), key="group_support")]
-    g = groups[groups.support == pick]
-    out = []
-    for r in g.itertuples():
-        weak = pd.notna(r.cf_low) and r.cf_low <= 0 <= r.cf_high
-        out.append({"집단": r.group, "대상 이용자": r.n_eligible, "비교에 쓴 인원": r.n_labeled,
-                    "Causal Forest 평균 효과 (95% 구간)": _ci_text(r.cf_ate, r.cf_low, r.cf_high),
-                    "DR-Learner 평균 효과 (95% 구간)": _ci_text(r.dr_ate, r.dr_low, r.dr_high),
-                    "근거": "약함 (구간이 0 포함)" if weak else ("충분" if pd.notna(r.cf_low) else "표본 부족")})
-    st.dataframe(out, hide_index=True, width="stretch")
-    st.caption("이유 집단은 SHAP에서 위험을 가장 많이 높인 원인입니다(접속 변수는 제외). 효과의 부호는 양수 = 이탈이 줄어듦. "
-               "Causal Forest 구간은 폴드별 모형의 ate_interval을 합쳐 약간 좁을 수 있고, DR-Learner 구간은 이중 강건 점수의 정규 근사입니다.")
-    bundle = load_artifact("bundle_effects.csv")
-    if bundle is not None and len(bundle):
-        with st.expander("보상 묶음(해피 지급형·티켓형·편의 기능형) 단위 보조 분석"):
-            b = bundle[bundle.group == "전체"]
-            st.dataframe([{"묶음": r.bundle, "인원": r.n, "받은 쪽": r.n_treated,
-                           "평균 효과 (95% 구간, DR 점수)": _ci_text(r.dr_ate, r.dr_low, r.dr_high)} for r in b.itertuples()],
-                         hide_index=True, width="stretch")
-            st.caption("묶음 = 그 묶음의 보상을 받고 대상 조건에도 해당하는 이용자 대 지원 없음 이용자. 집단별 값은 artifacts/bundle_effects.csv.")
 
 
 def ate_line(a):

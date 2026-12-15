@@ -20,8 +20,7 @@ from ml.common import campaign_onehot, folds, recall_at_share, save_csv, save_js
 from ml.features import SEQUENCE_COLUMNS, build_features, load, sequences
 from ml.train_classifier import baseline_predict, oof_predict
 
-LOG_COLUMNS = {"tenure_days", "gacha_count", "happy_earned", "happy_spent", "spend_krw", "friend_visits", "flea_uses",
-               "idle_days", "notice_popups", "event_gacha_count", "mission_days", "maintenance_hours", "inquiry_wait_days"}
+LOG_COLUMNS = {"tenure_days", "gacha_count", "happy_earned", "happy_spent", "spend_krw", "friend_visits", "flea_uses"}
 
 
 def transform(seq):

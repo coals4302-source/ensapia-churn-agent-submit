@@ -1,7 +1,7 @@
 """에이전트 실행: 분석 → 지원 추천 → 메시지 초안 → 검수 → 담당자 승인·수정·반려."""
 import streamlit as st
 
-from churn_agent import evidence, llm, policy, risk_rules, rewards
+from churn_agent import evidence, llm, policy, risk_rules
 from churn_agent.agent import (
     DECISION_HOLDOUT,
     DECISION_INQUIRY,
@@ -15,12 +15,10 @@ from churn_agent.agent import (
     analyze_user,
     default_method,
     evidence_for,
-    eligible_supports,
     excluded_supports,
     feedback_for,
     final_decision,
     inquiry_confirmed,
-    inquiry_wait_days,
     kind_of,
     read_log,
     recommend,
@@ -69,8 +67,7 @@ def start_run(user_id, support=None, redo=False):
             if run["inquiry_first"]:
                 chosen = None
                 st.write("④ 문의 답변 초안 작성")
-                run["wait_days"] = inquiry_wait_days(user_id)
-                draft = dict(llm.inquiry_reply_for(run["wait_days"]))
+                draft = dict(llm.INQUIRY_REPLY)
                 run.update(draft=draft, feedback=[])
                 check(run, inquiry_reply=True)
             run["support"] = chosen
@@ -247,10 +244,6 @@ def inquiry_step(run):
     st.warning(
         f"원인 태그 '{risk_rules.RULES[risk_rules.TAG_INQUIRY]['short']}' (가설)  \n"
         "**1. 지금 할 일: 문의 먼저 답변** (문의 확인·해결 안내)  \n"
-        f"답변 대기일 **{run.get('wait_days', 0):.0f}일**"
-        + (" (오래 기다려 사과 문구가 들어간 기본 답변 초안을 준비했습니다)  \n"
-           if run.get("wait_days", 0) >= rewards.LATE_REPLY_DAYS else "  \n")
-        + "기본 답변 초안을 확인하고 승인만 하면 바로 답변합니다. 이것은 보상이 아니라 **대응**입니다.  \n"
         f"2. 답변을 확인한 뒤 후속 지원: {follow}"
     )
     message_steps(run)
@@ -332,12 +325,10 @@ def recommend_step(run, user):
             rows.append({"지원": SUPPORT_LABELS[s], "추정 이탈 감소(%p)": round(e * 100, 1),
                          "지원 후 위험도": f"{after:.0%}", "지원 후 등급": after_grade,
                          "톰슨 선택 확률 (뽑힐 확률)": f"{rec['probs'][s]:.0%}" if s in rec["probs"] else "-",
-                         "비고": "제외됨" if s in run["excluded"] else
-                                 ("" if s in rec["eligible"] else "대상 아님")})
+                         "비고": "제외됨" if s in run["excluded"] else ""})
         st.dataframe(rows, hide_index=True, width="stretch")
-        st.caption("톰슨 선택 확률은 실험 후보를 뽑을 때 그 지원이 뽑힐 확률입니다. 이탈 위험이나 지원 효과가 아닙니다. "
-                   "'대상 아님'은 대상 조건을 만족하지 않아 추천하지 않는 지원입니다. 추정 효과는 가상 데이터 기준이며 실제 효과가 아닙니다.")
-        options = [s for s in SUPPORTS if s not in run["excluded"] and s in rec["eligible"]]
+        st.caption("톰슨 선택 확률은 실험 후보를 뽑을 때 그 지원이 뽑힐 확률입니다. 이탈 위험이나 지원 효과가 아닙니다.")
+        options = [s for s in SUPPORTS if s not in run["excluded"]]
         if options and not run["decision"]:
             current = run["support"] if run["support"] in options else None
             c1, c2 = st.columns([3, 1], vertical_alignment="bottom")

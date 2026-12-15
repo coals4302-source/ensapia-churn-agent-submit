@@ -33,13 +33,6 @@ FEATURE_CAUSE = {
     "friend_recent": "relationship",
     "friend_change": "relationship",
     "unresolved_inquiries": "operation",
-    # 보상 확장 특징값. 접속·비접속 기간(idle_*)과 생일은 원인이 아니라 결과·속성이라 넣지 않는다.
-    "inquiry_wait_days": "operation",
-    "maint_hours_recent": "operation",
-    "event_gacha_drop": "gacha",
-    "event_rate_drop": "gacha",
-    "event_gacha_recent": "gacha",
-    "mission_days_recent": "currency",
 }
 OTHER_SEGMENT = "접속 감소만"
 

@@ -1,77 +1,77 @@
 {
-  "flag_share": 0.3654,
+  "flag_share": 0.3664,
   "curve": [
     {
       "week": 1,
-      "lstm_auc": 0.555325978021978,
-      "lstm_recall": 0.4114285714285714,
-      "lightgbm_auc": 0.5509580659340659,
-      "lightgbm_recall": 0.4154285714285714,
-      "baseline_auc": 0.5062870329670329,
-      "baseline_recall": 0.36514285714285716
+      "lstm_auc": 0.5616206995681968,
+      "lstm_recall": 0.43097014925373134,
+      "lightgbm_auc": 0.5531148062752277,
+      "lightgbm_recall": 0.4210199004975124,
+      "baseline_auc": 0.5076711445719515,
+      "baseline_recall": 0.3687810945273632
     },
     {
       "week": 2,
-      "lstm_auc": 0.5758904615384615,
-      "lstm_recall": 0.43657142857142855,
-      "lightgbm_auc": 0.5878563516483517,
-      "lightgbm_recall": 0.4422857142857143,
-      "baseline_auc": 0.5296364835164835,
-      "baseline_recall": 0.39257142857142857
+      "lstm_auc": 0.5808857393457243,
+      "lstm_recall": 0.44465174129353235,
+      "lightgbm_auc": 0.5877718204379049,
+      "lightgbm_recall": 0.4496268656716418,
+      "baseline_auc": 0.5343751283382614,
+      "baseline_recall": 0.40111940298507465
     },
     {
       "week": 3,
-      "lstm_auc": 0.6016768351648352,
-      "lstm_recall": 0.4645714285714286,
-      "lightgbm_auc": 0.6010748131868132,
-      "lightgbm_recall": 0.45485714285714285,
-      "baseline_auc": 0.5600487912087911,
-      "baseline_recall": 0.41942857142857143
+      "lstm_auc": 0.6042375277210645,
+      "lstm_recall": 0.4657960199004975,
+      "lightgbm_auc": 0.603751584060828,
+      "lightgbm_recall": 0.46766169154228854,
+      "baseline_auc": 0.5653667100816672,
+      "baseline_recall": 0.4247512437810945
     },
     {
       "week": 4,
-      "lstm_auc": 0.6297032967032967,
-      "lstm_recall": 0.49257142857142855,
-      "lightgbm_auc": 0.6396323516483516,
-      "lightgbm_recall": 0.5028571428571429,
-      "baseline_auc": 0.5933896263736264,
-      "baseline_recall": 0.452
+      "lstm_auc": 0.6338732157314841,
+      "lstm_recall": 0.5093283582089553,
+      "lightgbm_auc": 0.6206526330611095,
+      "lightgbm_recall": 0.48569651741293535,
+      "baseline_auc": 0.5928491570742984,
+      "baseline_recall": 0.4577114427860697
     },
     {
       "week": 5,
-      "lstm_auc": 0.6630574065934067,
-      "lstm_recall": 0.5308571428571428,
-      "lightgbm_auc": 0.6667119120879121,
-      "lightgbm_recall": 0.5257142857142857,
-      "baseline_auc": 0.6353062857142857,
-      "baseline_recall": 0.49657142857142855
+      "lstm_auc": 0.6662212412289965,
+      "lstm_recall": 0.5354477611940298,
+      "lightgbm_auc": 0.6540339649042524,
+      "lightgbm_recall": 0.5149253731343284,
+      "baseline_auc": 0.6316661643140431,
+      "baseline_recall": 0.4987562189054726
     },
     {
       "week": 6,
-      "lstm_auc": 0.6946915164835165,
-      "lstm_recall": 0.5577142857142857,
-      "lightgbm_auc": 0.7021800439560439,
-      "lightgbm_recall": 0.5674285714285714,
-      "baseline_auc": 0.6742057142857142,
-      "baseline_recall": 0.5348571428571428
+      "lstm_auc": 0.7038843958274665,
+      "lstm_recall": 0.5777363184079602,
+      "lightgbm_auc": 0.691129589376232,
+      "lightgbm_recall": 0.5646766169154229,
+      "baseline_auc": 0.6726562133319253,
+      "baseline_recall": 0.5441542288557214
     },
     {
       "week": 7,
-      "lstm_auc": 0.7241035604395604,
-      "lstm_recall": 0.5891428571428572,
-      "lightgbm_auc": 0.7229701978021978,
-      "lightgbm_recall": 0.5931428571428572,
-      "baseline_auc": 0.7059196483516486,
-      "baseline_recall": 0.5765714285714286
+      "lstm_auc": 0.7276684091335774,
+      "lstm_recall": 0.6069651741293532,
+      "lightgbm_auc": 0.7165407484980757,
+      "lightgbm_recall": 0.6001243781094527,
+      "baseline_auc": 0.7044467924234957,
+      "baseline_recall": 0.5901741293532339
     },
     {
       "week": 8,
-      "lstm_auc": 0.7406115164835165,
-      "lstm_recall": 0.6074285714285714,
-      "lightgbm_auc": 0.7413631648351648,
-      "lightgbm_recall": 0.616,
-      "baseline_auc": 0.7264151208791207,
-      "baseline_recall": 0.6125714285714285
+      "lstm_auc": 0.746126567926875,
+      "lstm_recall": 0.638681592039801,
+      "lightgbm_auc": 0.7401436215150662,
+      "lightgbm_recall": 0.6200248756218906,
+      "baseline_auc": 0.7250263826797615,
+      "baseline_recall": 0.6262437810945274
     }
   ]
 }

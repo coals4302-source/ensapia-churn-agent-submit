@@ -8,7 +8,7 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from churn_agent import agent, arena, config, evidence, llm, memory, policy, risk_rules, rewards  # noqa: E402
+from churn_agent import agent, arena, config, evidence, llm, memory, policy, risk_rules  # noqa: E402
 from churn_agent.checks import rule_check  # noqa: E402
 from churn_agent.crisis import find_crisis  # noqa: E402
 
@@ -336,9 +336,8 @@ def test_inquiry_tag_answers_inquiry_before_support():
     at = _open_run("U01303")
     headings = [s.value for s in at.subheader]
     assert "③ 문의 먼저 답변" in headings and "③ 지원 추천" not in headings
-    follow = config.SUPPORT_LABELS[agent.recommend("U01303", agent.default_method())["default"][0]]
-    assert any("문의 먼저 답변" in w.value and follow in w.value and "답변 대기일" in w.value for w in at.warning)
-    assert at.text_area[0].value == llm.inquiry_reply_for(agent.inquiry_wait_days("U01303"))["body"]
+    assert any("문의 먼저 답변" in w.value and "코디 추천" in w.value for w in at.warning)
+    assert at.text_area[0].value == llm.INQUIRY_REPLY["body"]
     assert not [b for b in at.button if b.label in ("✅ 승인", "기본 추천 제외")]
     click(at, CONFIRM)
     entry = agent.read_log()[-1]
@@ -347,32 +346,21 @@ def test_inquiry_tag_answers_inquiry_before_support():
     assert "③ 후속 지원 추천" in [s.value for s in at.subheader]
     click(at, "✅ 승인")
     assert [e["decision"] for e in agent.read_log()] == [agent.DECISION_INQUIRY, "승인"]
-    assert agent.read_log()[-1]["support"] == agent.recommend("U01303", agent.default_method())["default"][0]
+    assert agent.read_log()[-1]["support"] == "outfit_rec"
 
 
 def test_inquiry_reply_passes_checks_and_unsafe_edit_is_blocked():
-    for reply in (llm.INQUIRY_REPLY, llm.INQUIRY_REPLY_LATE):
-        assert rule_check(f"{reply['title']}\n{reply['body']}") == []
-        for word in ["보상", "오늘", "내일", "시간 안", "일 안"]:
-            assert word not in reply["body"]
+    reply = llm.INQUIRY_REPLY
+    assert rule_check(f"{reply['title']}\n{reply['body']}") == []
+    for word in ["보상", "오늘", "내일", "시간 안", "일 안"]:
+        assert word not in reply["body"]
     at = _open_run("U01303")
     at.text_area[0].input("부모님 폰으로 결제해 보세요").run()
     assert next(b for b in at.button if b.label == CONFIRM).disabled
 
 
-def _gacha_tag_user():
-    """뽑기 멈춤 태그만 있고 확정 추천(근거 충분)이 있는 이용자. 가상 데이터를 다시 만들면 달라지므로 찾아서 쓴다."""
-    table = risk_rules.table()
-    method = agent.default_method()
-    for user_id in table[table.r1 & table.r2 & ~table.r3].index:
-        rec = agent.recommend(user_id, method)
-        if rec["default"] and not rec["weak"]:
-            return user_id
-    raise AssertionError("시험에 쓸 이용자가 없음")
-
-
 def test_gacha_tag_shows_basis_and_keeps_effect():
-    user_id = _gacha_tag_user()
+    user_id = "U01555"
     assert risk_rules.flags_of(user_id) == {"r1", "r2"}
     at = _open_run(user_id)
     shown = " ".join(m.value for m in at.markdown)
@@ -420,16 +408,3 @@ def test_held_weak_user_cannot_be_held_again_without_redo():
     agent.write_log(user_id, agent.DECISION_HOLDOUT)
     at = _open_run(user_id)
     assert next(b for b in at.button if b.label.startswith("보류군에 넣기")).disabled
-
-
-def test_inquiry_draft_follows_wait_days_and_is_not_a_reward():
-    table = risk_rules.table()
-    tagged = table[table.r3].index
-    waits = {u: agent.inquiry_wait_days(u) for u in tagged}
-    late = next(u for u, w in waits.items() if w >= rewards.LATE_REPLY_DAYS)
-    early = next(u for u, w in waits.items() if w < rewards.LATE_REPLY_DAYS)
-    for user_id, reply in ((late, llm.INQUIRY_REPLY_LATE), (early, llm.INQUIRY_REPLY)):
-        at = _open_run(user_id)
-        assert at.text_area[0].value == reply["body"]
-        warning = " ".join(w.value for w in at.warning)
-        assert f"답변 대기일 **{waits[user_id]:.0f}일**" in warning and "보상이 아니라 **대응**" in warning
